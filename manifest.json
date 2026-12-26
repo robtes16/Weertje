@@ -8,17 +8,17 @@
  "theme_color": "#1c75b7",
  "icons": [
   {
-   "src": "icon-192.png?v=0.119",
+   "src": "icon-192.png?v=0.120",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png?v=0.119",
+   "src": "icon-512.png?v=0.120",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png?v=0.119",
+   "src": "icon-512.png?v=0.120",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
