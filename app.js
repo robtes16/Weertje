@@ -562,7 +562,7 @@ function plekw(t){if(!F||F.key!==S.place[1]+','+S.place[2])return null;const H=F
  const i=Math.floor((t-h(0))/36e5);if(i<0||H.temperature_2m[i+1]==null)return null;let a=h(i),va=H.temperature_2m[i];if(F.o&&F.o.t>a&&F.o.t<a+36e5){a=F.o.t;va=F.current.temperature_2m}return va+(H.temperature_2m[i+1]-va)*(t-a)/(h(i+1)-a)}
 /* ---- fijne regenverwachting: KNMI HARMONIE op 2 km, per uur een bestand bij Open-Meteo; per bestand halen we alleen de neerslag op ---- */
 const S3='https://openmeteo.s3.amazonaws.com/data_spatial/knmi_harmonie_arome_netherlands/',FW=600,FH=Math.round(FW*RH/RW),HU=36e5;let omp=null,MF=new Map(),mrun='';
-const omlib=()=>omp??=new Promise((k,n)=>{const e=document.createElement('script');e.src='om.js?v=0.125';e.onload=()=>k(OMfile);e.onerror=()=>{omp=null;n(Error('om.js ontbreekt'))};document.head.append(e)});
+const omlib=()=>omp??=new Promise((k,n)=>{const e=document.createElement('script');e.src='om.js?v=0.126';e.onload=()=>k(OMfile);e.onerror=()=>{omp=null;n(Error('om.js ontbreekt'))};document.head.append(e)});
 const stuk=async(u,b)=>{const r=await fetch(u,{headers:{Range:'bytes='+b},cache:'no-store',signal:AbortSignal.timeout(25e3)});if(!r.ok)throw Error('HTTP '+r.status);return r};
 /* regen of sneeuw: uit temperatuur en vochtigheid (natteboltemperatuur) van hetzelfde model, om de 3 uur */
 let SF=new Map(),srun='';const GEEN=veldje(new Uint8Array(4),2,2);
