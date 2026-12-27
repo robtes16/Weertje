@@ -185,7 +185,7 @@ async function loadF(){const [,a,b]=S.place,key=a+','+b;const u=OM+`latitude=${a
  /* laagste en hoogste per dag uit de uren zelf, vandaag met de metingen per 10 minuten erbij */
  for(let j=0;j<A.daily.time.length;j++){let n=nd_(A.hourly.temperature_2m,j,0),x=nd_(A.hourly.temperature_2m,j,1);if(j==d0&&A.o?.ta){const z=Date.parse(A.hourly.time[j*24]+':00Z')-(A.utc_offset_seconds??3600)*1e3;for(const[t,v]of A.o.ta){const u=(t-z)/36e5;if(u>=-5&&u<=9&&n!=null)n=Math.min(n,v);if(u>=7&&u<=19&&x!=null)x=Math.max(x,v)}}if(n!=null)A.daily.temperature_2m_min[j]=n;if(x!=null)A.daily.temperature_2m_max[j]=Math.max(x,n??x)}
  F={...A,hi:hi<0?72:hi,d0,nd,key};Fat=Date.now();setTimeout(bewaar,50)}
-let open=-1,ob=new Set(),home=true;
+let open=-1,/* geopende dag per uur in plaats van per 2 uur */pu=false,home=true;
 /* het temperatuurlandschap: 3 dagen terug tot en met 14 dagen vooruit, begint bij nu */
 /* PH = breedte van een uur; zoomen van 8 uur tot 7 dagen per schermbreedte, S.lg = aantal dagen in beeld */
 /* brede indeling: gedraaide iPhone of een breed venster */
@@ -237,10 +237,10 @@ function drawW(){drawA();if(!F)return;const c=F.current,H=F.hourly,D=F.daily,nu=
   if(open==i){const wi=q=>`<span class="w">${arrow(H.wind_direction_10m[q])}${nf(bft(H.wind_speed_10m[q]))}</span>`,rg=(m,q,n)=>vul2(drup(m,n*2.5),nf(m,1)+' mm'),
    /* zon per blok: minuten zon, gevuld naar het deel dat de zon op is */
    zu=(q,n)=>{const T=k=>Date.parse(H.time[k]+':00Z'),a=T(q),l=Math.min(a+n*36e5,Date.parse(D.sunset[j]+':00Z'))-Math.max(a,Date.parse(D.sunrise[j]+':00Z'));if(l<=6e4)return vul2(zonv(0,1),'–');const z=H.sunshine_duration.slice(q+1,q+1+n).reduce((x,v)=>x+(v||0),0);return vul2(zonv(Math.min(1,z*1e3/l),z<30),Math.round(z/60)+' min')},u=k=>String(k%24).padStart(2,'0'),zp=zonp(j);h+=`<div class="hr"><p class="zr"><span>${zp==null?'':i?`${vt('Zon')}: <b>${pr0(zp)}</b> ${vt('van de dag')}`:`${vt('Zon vandaag, hele dag')}: <b>${pr0(zp)}</b>`}</span><span>${vt('Kans op regen')}: <b>${nf(pk)}%</b></span></p>`;
-   const rij=(z,L,k,n=1)=>`<${k==null?'div':'button'} class="hb"${k==null?'':` data-k="${k}"`}><span>${u(z%24)}:00</span>${icon(L)}${cel(H.temperature_2m[z])}${zu(z,n)}${rg(L.mm,z,n)}${wi(z)}</${k==null?'div':'button'}>`;
-   for(let k=0;k<24;k+=2){const q=j*24+k,len=2;if(q+len-1<F.hi)continue;if(ob.has(k)||q<F.hi)for(let z=Math.max(q,F.hi);z<q+len;z++)h+=rij(z,lucht(z,1),q<F.hi?null:k);else h+=rij(q,lucht(q,len),k,len)}
+   const rij=(z,L,n=1)=>`<button class="hb" data-k="${z%24}"><span>${u(z%24)}:00</span>${icon(L)}${cel(H.temperature_2m[z])}${zu(z,n)}${rg(L.mm,z,n)}${wi(z)}</button>`;
+   for(let k=0;k<24;k+=2){const q=j*24+k,len=2;if(q+len-1<F.hi)continue;if(pu||q<F.hi)for(let z=Math.max(q,F.hi);z<q+len;z++)h+=rij(z,lucht(z,1));else h+=rij(q,lucht(q,len),len)}
    h+='</div>'}}
- /* waar de cijfers vandaan komen: helemaal onderaan */h+=`<p class="note bron">${F.o?.n?`${vt('Berekend uit')} ${F.o.n} ${vt('KNMI-stations rondom, om')} ${hm(F.o.t)}<br>${vt('Wind en bewolking')}: ${F.o.naam}, ${Math.round(F.o.km)} km ${vt('verderop')}`:F.o?`${vt('Gemeten in')} ${F.o.naam} ${vt('om')} ${hm(F.o.t)}${F.o.km>=1.5?`, ${Math.round(F.o.km)} km ${vt('verderop')}`:''}`:`${vt('Berekend om')} ${c.time.slice(11,16)}, ${vt('nu geen meting')}`}</p>`;const d=$('#days');d.hidden=false;d.innerHTML=h;d.querySelectorAll('.day').forEach(b=>b.onclick=()=>{open=open==b.dataset.i?-1:+b.dataset.i;ob.clear();hou()});d.querySelectorAll('button.hb').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;ob.has(k)?ob.delete(k):ob.add(k);hou()})}
+ /* waar de cijfers vandaan komen: helemaal onderaan */h+=`<p class="note bron">${F.o?.n?`${vt('Berekend uit')} ${F.o.n} ${vt('KNMI-stations rondom, om')} ${hm(F.o.t)}<br>${vt('Wind en bewolking')}: ${F.o.naam}, ${Math.round(F.o.km)} km ${vt('verderop')}`:F.o?`${vt('Gemeten in')} ${F.o.naam} ${vt('om')} ${hm(F.o.t)}${F.o.km>=1.5?`, ${Math.round(F.o.km)} km ${vt('verderop')}`:''}`:`${vt('Berekend om')} ${c.time.slice(11,16)}, ${vt('nu geen meting')}`}</p>`;const d=$('#days');d.hidden=false;d.innerHTML=h;d.querySelectorAll('.day').forEach(b=>b.onclick=()=>{open=open==b.dataset.i?-1:+b.dataset.i;pu=false;hou()});d.querySelectorAll('button.hb').forEach(b=>b.onclick=()=>{/* de hele dag per uur of terug; het uur dat je aantikt blijft op zijn plek staan */const k=+b.dataset.k,y=b.getBoundingClientRect().top;pu=!pu;hou();const e=[...d.querySelectorAll('.hb')].filter(x=>+x.dataset.k<=k).pop(),v=e?e.getBoundingClientRect().top-y:0;(getComputedStyle(d).overflowY=='auto'?d:$('#weer')).scrollTop+=v})}
 const hou=()=>{const y=$('#weer').scrollTop,z=$('#days').scrollTop;drawW();$('#weer').scrollTop=y;$('#days').scrollTop=z};
 /* ---- grafieken ---- */
 const AX=36;let PD=132,sel=null;
@@ -562,7 +562,7 @@ function plekw(t){if(!F||F.key!==S.place[1]+','+S.place[2])return null;const H=F
  const i=Math.floor((t-h(0))/36e5);if(i<0||H.temperature_2m[i+1]==null)return null;let a=h(i),va=H.temperature_2m[i];if(F.o&&F.o.t>a&&F.o.t<a+36e5){a=F.o.t;va=F.current.temperature_2m}return va+(H.temperature_2m[i+1]-va)*(t-a)/(h(i+1)-a)}
 /* ---- fijne regenverwachting: KNMI HARMONIE op 2 km, per uur een bestand bij Open-Meteo; per bestand halen we alleen de neerslag op ---- */
 const S3='https://openmeteo.s3.amazonaws.com/data_spatial/knmi_harmonie_arome_netherlands/',FW=600,FH=Math.round(FW*RH/RW),HU=36e5;let omp=null,MF=new Map(),mrun='';
-const omlib=()=>omp??=new Promise((k,n)=>{const e=document.createElement('script');e.src='om.js?v=0.126';e.onload=()=>k(OMfile);e.onerror=()=>{omp=null;n(Error('om.js ontbreekt'))};document.head.append(e)});
+const omlib=()=>omp??=new Promise((k,n)=>{const e=document.createElement('script');e.src='om.js?v=0.127';e.onload=()=>k(OMfile);e.onerror=()=>{omp=null;n(Error('om.js ontbreekt'))};document.head.append(e)});
 const stuk=async(u,b)=>{const r=await fetch(u,{headers:{Range:'bytes='+b},cache:'no-store',signal:AbortSignal.timeout(25e3)});if(!r.ok)throw Error('HTTP '+r.status);return r};
 /* regen of sneeuw: uit temperatuur en vochtigheid (natteboltemperatuur) van hetzelfde model, om de 3 uur */
 let SF=new Map(),srun='';const GEEN=veldje(new Uint8Array(4),2,2);
@@ -923,7 +923,7 @@ return function(top){const nu=nlt(Date.now()).slice(0,10),[,la,lo]=S.place,k=[nu
 $('#dtd').onclick=()=>drawD(1);
 /* ---- locatie en tabs ---- */
 const near=(a,b)=>PLACES.reduce((m,p)=>{const d=(p[1]-a)**2+((p[2]-b)*.61)**2;return d<m[0]?[d,p]:m},[1e9])[1];
-function setP(p,auto){S.place=p;S.auto=!!auto;save();open=-1;ob.clear();sel=null;home=true;names();if(ready)look();if(S.tab=='licht')drawD(1);if(S.tab=='stat')drawS();refresh(true)}
+function setP(p,auto){S.place=p;S.auto=!!auto;save();open=-1;pu=false;sel=null;home=true;names();if(ready)look();if(S.tab=='licht')drawD(1);if(S.tab=='stat')drawS();refresh(true)}
 const names=()=>$$('.place').forEach(b=>{b.innerHTML=(S.auto?'<svg viewBox="0 0 24 24" fill="currentColor" aria-label="'+vt('Huidige locatie')+'"><path d="M21 3 3 10.5l7.6 2.9L13.5 21z"/></svg>':'')+esc(S.place[0])});$$('.place').forEach(b=>b.onclick=()=>{$('#q').value='';$('#pn').textContent='';find();$('#pl').showModal();$('#pl .rol').scrollTop=0});
 function find(){const q=$('#q').value.trim().toLowerCase();$('#res').innerHTML=q?PLACES.filter(p=>p[0].toLowerCase().includes(q)).sort((a,b)=>b[0].toLowerCase().startsWith(q)-a[0].toLowerCase().startsWith(q)).slice(0,8).map(p=>`<button data-i="${PLACES.indexOf(p)}">${esc(p[0])}</button>`).join('')||'<p class="note">'+vt('Geen plaats gevonden')+'</p>':'';$('#eigen').hidden=!!q||!S.mijn?.length;mijnl()}
 /* zelf bewaarde plaatsen: een plaats die je zoekt en kiest, komt er vanzelf bij. Leeg = geen lijst */
