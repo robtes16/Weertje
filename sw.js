@@ -5,7 +5,7 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.o
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope)) return;
+  if (r.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope) || u.pathname.includes('/historie/')) return; // de historie bewaart de app zelf
   e.respondWith((async () => {
     const c = await caches.open(NAAM), oud = async () => await c.match(r) || await c.match(r, { ignoreSearch: true });
     const net = fetch(r.mode === 'navigate' ? r.url : r, { cache: 'no-cache' }).then(async a => {
