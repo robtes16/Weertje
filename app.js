@@ -270,8 +270,8 @@ const hou=()=>{const y=$('#weer').scrollTop,z=$('#days').scrollTop;drawW();$('#w
 const AX=36;let PD=132,sel=null;
 /* zoomen: van een halve dag tot 7 dagen per schermbreedte; S.dg = aantal dagen in beeld */
 const gwb=()=>($('#gs').clientWidth||Math.min(innerWidth,430))-AX,pdg=v=>Math.max(gwb()/Math.min(breed()?14:7,F?.nd||7),Math.min(Math.max(gwb(),Math.min(gwb()*2,760)),v));
-/* beginstand van de grafiek: vandaag 00:00, maar nooit zo ver terug dat nu voorbij een derde van het scherm valt */
-const gnu=()=>Math.max(F.d0*PD,(F.hi+nlt(Date.now()).slice(14,16)/60)*PD/24-gwb()*.3);let grust=0;
+/* beginstand van de grafiek: vandaag 00:00, maar nooit zo ver terug dat nu voorbij een zesde van het scherm valt */
+const gnu=()=>Math.max(F.d0*PD,(F.hi+nlt(Date.now()).slice(14,16)/60)*PD/24-gwb()/6);let grust=0;
 let bad=false;function drawG(){if(!F){$('#gs').innerHTML=`<p class="msg"${bad?'':' style="color:var(--soft)"'}>${bad?vt('Het weer laadt nu niet. Controleer je verbinding en open de app opnieuw.'):vt('Laden…')}</p>`;return}radin();PD=pdg(S.dg?gwb()/S.dg:132);const krap=PD<118,us=PD>=600?2:PD>=290?3:PD>=116?6:12,H=F.hourly,D=F.daily,/* begint 3 dagen terug; opent bij vandaag */nd=F.d0+F.nd,n=nd*24,o=0,W=nd*PD,x=i=>i*PD/24,sl=(k,e=0)=>Array.from({length:n},(_,i)=>H[k][o+i+e]),nw=x(F.hi-o+(+nlt(Date.now()).slice(14,16))/60),gs=$('#gs'),/* stond hij in de beginstand, dan loopt die mee met de tijd */keep=gs.querySelector('.gt')&&Math.abs(gs.scrollLeft-grust)>3?gs.scrollLeft:gnu(),ky=gs.scrollTop;
  const rng=(a,st)=>{const v=a.filter(q=>q!=null);let lo=Math.floor(Math.min(...v)/st)*st,hi=Math.ceil(Math.max(...v)/st)*st;if(lo==hi)hi+=st;return[lo,hi]};
  /* dag en nacht: een tint over de hele grafiek, met een zachte overgang van een half uur voor tot een half uur na zonsopkomst en zonsondergang. De eerste grafiek bevat het verloop, de andere gebruiken hetzelfde */
@@ -588,7 +588,7 @@ function plekw(t){if(!F||F.key!==S.place[1]+','+S.place[2])return null;const H=F
  const i=Math.floor((t-h(0))/36e5);if(i<0||H.temperature_2m[i+1]==null)return null;let a=h(i),va=H.temperature_2m[i];if(F.o&&F.o.t>a&&F.o.t<a+36e5){a=F.o.t;va=F.current.temperature_2m}return va+(H.temperature_2m[i+1]-va)*(t-a)/(h(i+1)-a)}
 /* ---- fijne regenverwachting: KNMI HARMONIE op 2 km, per uur een bestand bij Open-Meteo; per bestand halen we alleen de neerslag op ---- */
 const S3='https://openmeteo.s3.amazonaws.com/data_spatial/knmi_harmonie_arome_netherlands/',FW=600,FH=Math.round(FW*RH/RW),HU=36e5;let omp=null,MF=new Map(),mrun='';
-const omlib=()=>omp??=new Promise((k,n)=>{const e=document.createElement('script');e.src='om.js?v=0.147';e.onload=()=>k(OMfile);e.onerror=()=>{omp=null;n(Error('om.js ontbreekt'))};document.head.append(e)});
+const omlib=()=>omp??=new Promise((k,n)=>{const e=document.createElement('script');e.src='om.js?v=0.148';e.onload=()=>k(OMfile);e.onerror=()=>{omp=null;n(Error('om.js ontbreekt'))};document.head.append(e)});
 const stuk=async(u,b)=>{const r=await fetch(u,{headers:{Range:'bytes='+b},cache:'no-store',signal:AbortSignal.timeout(25e3)});if(!r.ok)throw Error('HTTP '+r.status);return r};
 /* regen of sneeuw: uit temperatuur en vochtigheid (natteboltemperatuur) van hetzelfde model, om de 3 uur */
 let SF=new Map(),srun='';const GEEN=veldje(new Uint8Array(4),2,2);
