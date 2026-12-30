@@ -270,7 +270,9 @@ const hou=()=>{const y=$('#weer').scrollTop,z=$('#days').scrollTop;drawW();$('#w
 const AX=36;let PD=132,sel=null;
 /* zoomen: van een halve dag tot 7 dagen per schermbreedte; S.dg = aantal dagen in beeld */
 const gwb=()=>($('#gs').clientWidth||Math.min(innerWidth,430))-AX,pdg=v=>Math.max(gwb()/Math.min(breed()?14:7,F?.nd||7),Math.min(Math.max(gwb(),Math.min(gwb()*2,760)),v));
-let bad=false;function drawG(){if(!F){$('#gs').innerHTML=`<p class="msg"${bad?'':' style="color:var(--soft)"'}>${bad?vt('Het weer laadt nu niet. Controleer je verbinding en open de app opnieuw.'):vt('Laden…')}</p>`;return}radin();PD=pdg(S.dg?gwb()/S.dg:132);const krap=PD<118,us=PD>=600?2:PD>=290?3:PD>=116?6:12,H=F.hourly,D=F.daily,/* begint 3 dagen terug; opent bij vandaag */nd=F.d0+F.nd,n=nd*24,o=0,W=nd*PD,x=i=>i*PD/24,sl=(k,e=0)=>Array.from({length:n},(_,i)=>H[k][o+i+e]),nw=x(F.hi-o+(+nlt(Date.now()).slice(14,16))/60),gs=$('#gs'),keep=gs.querySelector('.gt')?gs.scrollLeft:F.d0*PD,ky=gs.scrollTop;
+/* beginstand van de grafiek: vandaag 00:00, maar nooit zo ver terug dat nu voorbij een derde van het scherm valt */
+const gnu=()=>Math.max(F.d0*PD,(F.hi+nlt(Date.now()).slice(14,16)/60)*PD/24-gwb()*.3);let grust=0;
+let bad=false;function drawG(){if(!F){$('#gs').innerHTML=`<p class="msg"${bad?'':' style="color:var(--soft)"'}>${bad?vt('Het weer laadt nu niet. Controleer je verbinding en open de app opnieuw.'):vt('Laden…')}</p>`;return}radin();PD=pdg(S.dg?gwb()/S.dg:132);const krap=PD<118,us=PD>=600?2:PD>=290?3:PD>=116?6:12,H=F.hourly,D=F.daily,/* begint 3 dagen terug; opent bij vandaag */nd=F.d0+F.nd,n=nd*24,o=0,W=nd*PD,x=i=>i*PD/24,sl=(k,e=0)=>Array.from({length:n},(_,i)=>H[k][o+i+e]),nw=x(F.hi-o+(+nlt(Date.now()).slice(14,16))/60),gs=$('#gs'),/* stond hij in de beginstand, dan loopt die mee met de tijd */keep=gs.querySelector('.gt')&&Math.abs(gs.scrollLeft-grust)>3?gs.scrollLeft:gnu(),ky=gs.scrollTop;
  const rng=(a,st)=>{const v=a.filter(q=>q!=null);let lo=Math.floor(Math.min(...v)/st)*st,hi=Math.ceil(Math.max(...v)/st)*st;if(lo==hi)hi+=st;return[lo,hi]};
  /* dag en nacht: een tint over de hele grafiek, met een zachte overgang van een half uur voor tot een half uur na zonsopkomst en zonsondergang. De eerste grafiek bevat het verloop, de andere gebruiken hetzelfde */
  const nst=[];for(let d=0;d<nd;d++)for(const[t,a,b]of[[D.sunrise[d],'n','d'],[D.sunset[d],'d','n']])if(t){const u=d*24+ +t.slice(11,13)+t.slice(14,16)/60;nst.push([u-.5,a],[u+.5,b])}
@@ -306,7 +308,7 @@ let bad=false;function drawG(){if(!F){$('#gs').innerHTML=`<p class="msg"${bad?''
   el.onpointermove=e=>{if(!sl0)return;sl0.cx=e.clientX;if(Math.abs(e.clientX-sl0.x0)>4)sl0.mv=1;if(sl0.mv)zet(uur(e.clientX-sl0.d))};
   el.onpointerup=el.onpointercancel=e=>{if(sl0&&!sl0.mv&&sl0.s&&e.type=='pointerup'){stap(+sl0.s);bij()}sl0=null;kn.classList.remove('dr')}}
  kn.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,PageUp:-24,PageDown:24}[e.key];if(d){e.preventDefault();Math.abs(d)>1?zet(ST[ik()]+d):stap(d);bij()}};
- gs.querySelectorAll('[data-c]').forEach(s=>s.onclick=e=>zet(uur(e.clientX)));rd();gs.scrollLeft=keep;gs.scrollTop=ky}
+ gs.querySelectorAll('[data-c]').forEach(s=>s.onclick=e=>zet(uur(e.clientX)));rd();gs.scrollLeft=keep;grust=gnu();gs.scrollTop=ky}
 /* zoomen in de grafieken: het tijdstip tussen je vingers blijft op zijn plek. bak = wat er schuift, px = breedte van een dag of uur nu, teken(v,l) = opnieuw tekenen */
 function knijp(host,bak,ax,px,teken1,niet){let z=null,wacht=0,nieuw=null;
  const uu=cx=>{const g=bak();return(cx-g.getBoundingClientRect().left+g.scrollLeft-ax)/px()},start=(cx,d)=>{z={d,pd:px(),u:uu(cx),thuis:home}},teken=()=>{wacht=0;const g=bak();if(!nieuw||!F||!g)return;const[v,cx,u,t]=nieuw;nieuw=null;const l=g.getBoundingClientRect().left;teken1(v);g.scrollLeft=t&&host.id=='now'&&px()<=t?p0:u*px()+ax-(cx-l)},
@@ -338,7 +340,7 @@ function veeg(host,bak,nul,niet){let g=null;
    y=Math.max(0,Math.min(max,y));b.scrollLeft=y;if(Math.abs(v)<.02||y<=0||y>=max){vraf=0;if(Math.abs(y-q.nul)<22)naar(b,q.nul);return}vraf=requestAnimationFrame(f)};vraf=requestAnimationFrame(f)};
  host.addEventListener('touchstart',e=>{const b=bak();if(!F||!b?.contains(e.target))return;veegstop();g=null;if(e.touches.length!=1||niet&&e.target.closest?.(niet))return;const t=e.touches[0],n=nul();g={cx:t.clientX,cy:t.clientY,x0:b.scrollLeft,nul:n,vast:b.scrollLeft>=n-4,p:[],as:'',los:false};
   if(!e.target._vg){e.target._vg=1;e.target.addEventListener('touchmove',beweeg,{passive:false});e.target.addEventListener('touchend',klaar);e.target.addEventListener('touchcancel',()=>{if(g?.as=='x'&&g.vast&&!g.los&&bak()?.scrollLeft<g.nul)naar(bak(),g.nul);g=null})}},{passive:true})}
-veeg($('#gs'),()=>$('#gs'),()=>F.d0*PD,'#kn,#cu');
+veeg($('#gs'),()=>$('#gs'),gnu,'#kn,#cu');
 veeg($('#now'),()=>$('#pf'),()=>p0);
 knijp($('#gs'),()=>$('#gs'),AX,()=>PD,v=>{const p=pdg(v);if(Math.abs(p-PD)>.2){S.dg=gwb()/p;drawG()}},'#kn,#cu');
 /* terug naar nu: tik op de temperatuur, de tekst of het icoon, of nog een keer op het tabblad waar je al bent */
@@ -586,7 +588,7 @@ function plekw(t){if(!F||F.key!==S.place[1]+','+S.place[2])return null;const H=F
  const i=Math.floor((t-h(0))/36e5);if(i<0||H.temperature_2m[i+1]==null)return null;let a=h(i),va=H.temperature_2m[i];if(F.o&&F.o.t>a&&F.o.t<a+36e5){a=F.o.t;va=F.current.temperature_2m}return va+(H.temperature_2m[i+1]-va)*(t-a)/(h(i+1)-a)}
 /* ---- fijne regenverwachting: KNMI HARMONIE op 2 km, per uur een bestand bij Open-Meteo; per bestand halen we alleen de neerslag op ---- */
 const S3='https://openmeteo.s3.amazonaws.com/data_spatial/knmi_harmonie_arome_netherlands/',FW=600,FH=Math.round(FW*RH/RW),HU=36e5;let omp=null,MF=new Map(),mrun='';
-const omlib=()=>omp??=new Promise((k,n)=>{const e=document.createElement('script');e.src='om.js?v=0.146';e.onload=()=>k(OMfile);e.onerror=()=>{omp=null;n(Error('om.js ontbreekt'))};document.head.append(e)});
+const omlib=()=>omp??=new Promise((k,n)=>{const e=document.createElement('script');e.src='om.js?v=0.147';e.onload=()=>k(OMfile);e.onerror=()=>{omp=null;n(Error('om.js ontbreekt'))};document.head.append(e)});
 const stuk=async(u,b)=>{const r=await fetch(u,{headers:{Range:'bytes='+b},cache:'no-store',signal:AbortSignal.timeout(25e3)});if(!r.ok)throw Error('HTTP '+r.status);return r};
 /* regen of sneeuw: uit temperatuur en vochtigheid (natteboltemperatuur) van hetzelfde model, om de 3 uur */
 let SF=new Map(),srun='';const GEEN=veldje(new Uint8Array(4),2,2);
@@ -1090,7 +1092,7 @@ function tab(t){idicht();/* Historie opent altijd op vandaag */if(t=='stat'&&S.t
 /* gedraaid of van maat veranderd: opnieuw indelen, op dezelfde plek in de tijd */
 let wmaat='',wtm=0;const maat=()=>{const k=[$('main').clientWidth,breed(),innerHeight>700].join();if(k===wmaat)return;const eerst=!wmaat;wmaat=k;if(eerst||!F)return;if(S.tab=='weer'){const u=($('#pf')?.scrollLeft||0)/PH,t=home;drawW();if(!t)$('#pf').scrollLeft=u*PH}else if(S.tab=='graf'){const g=$('#gs'),u=g.scrollLeft/PD;drawG();g.scrollLeft=u*PD}};
 new ResizeObserver(()=>{clearTimeout(wtm);wtm=setTimeout(maat,60)}).observe($('main'));
-$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==S.tab&&F&&t=='weer'){lijstnu();glijd($('#weer'),{top:0});glijd($('#days'),{top:0});glijd($('#lk'),{top:0})}else if(t==S.tab&&F&&t=='graf'){sel=null;drawG();glijd($('#gs'),{left:F.d0*PD})}else tab(t)};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==S.tab&&F&&t=='weer'){lijstnu();glijd($('#weer'),{top:0});glijd($('#days'),{top:0});glijd($('#lk'),{top:0})}else if(t==S.tab&&F&&t=='graf'){sel=null;drawG();glijd($('#gs'),{left:gnu()})}else tab(t)};
 /* altijd beginnen in de Lijst: bij het opstarten, en als je de app langer dan 10 minuten uit beeld was */
 let weg=0;const inlijst=()=>{$$('dialog[open]').forEach(d=>d.close());open=-1;sdag=null;opnieuwk();play=!vlak();ppi();tab('weer');for(const q of['#weer','#lk','#days'])$(q).scrollTop=0};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)weg=Date.now();else{if(weg&&Date.now()-weg>6e5)inlijst();weg=0}});
